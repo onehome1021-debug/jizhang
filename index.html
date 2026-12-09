@@ -84,6 +84,7 @@ dialog{border:3px solid var(--ink);background:var(--bg);color:var(--ink);padding
 dialog::backdrop{background:#0008}
 .row{display:flex;gap:8px;margin-top:8px}
 .sample{font-size:13px;color:var(--grey);margin-top:8px}
+.banner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--soft);border-left:6px solid var(--red);padding:12px 16px;margin-bottom:24px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;display:none}
 @media(max-width:600px){
   .sum,.grid2{grid-template-columns:minmax(0,1fr)}
@@ -117,6 +118,7 @@ dialog::backdrop{background:#0008}
 </div></header>
 
 <section class="band">
+  <div class="banner" id="banner"></div>
   <h2 id="ftitle">记一笔</h2>
   <form id="f">
     <div class="seg" role="group" aria-label="类型">
@@ -170,7 +172,6 @@ dialog::backdrop{background:#0008}
   </div>
   <textarea id="io" hidden placeholder="把导出的文本粘贴到这里"></textarea>
   <div class="row"><button id="imp-go" class="pri" hidden>确认导入（会覆盖现有数据）</button></div>
-  <p class="sample" id="samplenote">首次打开时显示的是示例数据，清空后即可开始记自己的账。</p>
 </section>
 
 <dialog id="dlg"><form method="dialog" id="dform"></form></dialog>
@@ -210,7 +211,8 @@ function sample(){
 }
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!Array.isArray(S.tx)||(S.sample&&!(S.ver>=2)))S=sample();
+const blank=()=>({ver:2,main:(S&&S.main)||'EUR',rate:(S&&S.rate)||7.8,accounts:[{id:'cash',name:'现金',init:0,cur:'EUR'},{id:'bank',name:'银行卡',init:0,cur:'EUR'}],outCats:sample().outCats,inCats:sample().inCats,budgets:{},rec:[],tx:[]});
+if(!S||!Array.isArray(S.tx))S=blank();else if(S.sample&&!(S.ver>=2))S=sample();
 function migrate(){S.rate=+S.rate||7.8;
   if(!(S.ver>=2)){S.main='EUR';S.accounts.forEach(a=>{if(!/人民币|CNY/.test(a.name))a.cur='EUR';else a.cur=a.cur||'CNY'});
     S.tx.forEach(x=>{if(x.t==='tr'&&accCur(x.acc)===accCur(x.to))delete x.amt2});S.ver=2;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -278,7 +280,10 @@ function render(){
       const sign=x.t==='in'?'+':x.t==='out'?'-':'';
       const title=x.t==='tr'?`${esc(accName(x.acc))} → ${esc(accName(x.to))}`:esc(x.cat);
       return `<div class="tx"><span class="tag">${x.t==='tr'?'转账':esc(accName(x.acc))}</span><div><div class="cat">${title}</div><div class="note">${esc(x.note||'')}</div></div><span class="num ${x.t==='in'?'pos':''}">${sign}${fmt(x.amt,accCur(x.acc))}${x.amt2!=null?`<div class="tag">→ ${fmt(x.amt2,accCur(x.to))}</div>`:''}</span><span><button class="link" data-edit="${x.id}">改</button><button class="link" data-del="${x.id}">删</button></span></div>`}).join('')}).join(''):'<div class="empty">这个月还没有记录。</div>';
-  $('samplenote').hidden=!S.sample;
+  const bn=$('banner'),fresh=!S.sample&&!S.tx.length&&!S.rec.length;
+  bn.hidden=!(S.sample||fresh);
+  bn.innerHTML=S.sample?'<span>现在显示的是<b>示例数据</b>，不是你的账。</span><button class="pri" id="bn-clear">清空示例，开始记账</button>'
+    :'<span>这是一个空账本，数据只保存在这台设备上。想先看看效果？</span><button id="bn-demo">查看示例</button>';
 }
 
 function resetForm(){editing=null;$('f').reset();$('date').value=today();$('ftitle').textContent='记一笔';$('save').textContent='保存';$('cancel').hidden=true;fillSelects()}
@@ -353,9 +358,12 @@ $('exp-btn').onclick=async()=>{const t=JSON.stringify(S);const io=$('io');io.hid
 $('imp-btn').onclick=()=>{$('io').hidden=false;$('io').value='';$('io').focus();$('imp-go').hidden=false};
 $('imp-go').onclick=()=>{try{const d=JSON.parse($('io').value);if(!Array.isArray(d.tx)||!Array.isArray(d.accounts))throw 0;S=d;migrate();runRec();save();resetForm();render();$('imp-go').hidden=true;$('io').hidden=true;toast('导入成功')}catch(e){toast('文本格式不对，导入失败')}};
 $('reset').onclick=e=>{if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='再点一次确认清空';e.target.style.color='var(--red)';return}
-  S={ver:2,main:S.main,rate:S.rate,accounts:[{id:'cash',name:'现金',init:0,cur:'EUR'},{id:'bank',name:'银行卡',init:0,cur:'EUR'}],outCats:sample().outCats,inCats:sample().inCats,budgets:{},rec:[],tx:[]};
+  S=blank();
   save();resetForm();render();e.target.dataset.sure='';e.target.textContent='清空全部数据';e.target.style.color='';toast('已清空，可以开始记账了')};
 
+$('banner').addEventListener('click',e=>{
+  if(e.target.id==='bn-demo'){S=sample();save();runRec();resetForm();render();toast('已载入示例数据')}
+  if(e.target.id==='bn-clear'){S=blank();save();resetForm();render();toast('已清空，可以开始记账了')}});
 runRec();resetForm();render();
 }
 </script>
