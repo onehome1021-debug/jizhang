@@ -202,10 +202,11 @@ dialog{border:0;border-radius:24px;box-shadow:0 20px 60px #5a344640}
 
 <section class="band">
   <h2>备份与换机</h2>
-  <p class="lbl" style="margin-top:0">数据只保存在这台设备的浏览器里。定期点“导出”，把文本存到微信收藏或备忘录；换手机时粘贴回来点“导入”。</p>
+  <p class="lbl" style="margin-top:0">当前版本 v6。数据只保存在这台设备的浏览器里。定期点“导出”，把文本存到微信收藏或备忘录；换手机时粘贴回来点“导入”。</p>
   <div class="tools">
     <button id="exp-btn">导出（复制）</button>
     <button id="imp-btn">导入</button>
+    <button id="upd">检查更新</button>
     <button id="reset" class="link">清空全部数据</button>
   </div>
   <textarea id="io" hidden placeholder="把导出的文本粘贴到这里"></textarea>
@@ -354,7 +355,16 @@ $('f').addEventListener('submit',e=>{
   if(type==='tr'){rec.to=$('to').value;const fc=accCur(rec.acc),tc=accCur(rec.to);if(fc!==tc){const v=parseFloat($('amt2').value);rec.amt2=v>0?Math.round(v*100)/100:Math.round((fc==='EUR'?amt*S.rate:amt/S.rate)*100)/100}}else rec.cat=$('cat').value;
   if(editing)S.tx=S.tx.map(x=>x.id===editing?rec:x);else S.tx.push(rec);
   view=rec.date.slice(0,7);save();toast(editing?'已修改':'已记下');resetForm();render();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{});
+  let had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)location.reload();had=true});
+}
+$('upd').onclick=async()=>{toast('正在获取最新版…');
+  try{const rs=await navigator.serviceWorker?.getRegistrations()||[];await Promise.all(rs.map(x=>x.unregister()));
+    const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+  location.replace(location.pathname+'?t='+Date.now())};
 });
 $('cancel').onclick=resetForm;
 $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('cat').value=b.dataset.c;drawCats()}});
