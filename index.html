@@ -124,7 +124,7 @@ dialog::backdrop{background:#0008}
       <button type="button" data-t="in" aria-pressed="false">收入</button>
       <button type="button" data-t="tr" aria-pressed="false">转账</button>
     </div>
-    <label class="c2">金额<input id="amt" type="number" inputmode="decimal" step="0.01" min="0" required placeholder="0.00"></label>
+    <label class="c2"><span>金额 <b id="amtcur"></b></span><input id="amt" type="number" inputmode="decimal" step="0.01" min="0" required placeholder="0.00"></label>
     <label class="c2" id="catw">分类<select id="cat"></select></label>
     <label class="c2">日期<input id="date" type="date" required></label>
     <label class="c2"><span id="acclbl">账户</span><select id="acc"></select></label>
@@ -178,34 +178,36 @@ const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const SYM={CNY:'¥',EUR:'€'};
 const fmt=(n,c)=>(n<0?'-':'')+(SYM[c||S.main]||'')+Math.abs(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
-const accCur=id=>(S.accounts.find(a=>a.id===id)||{}).cur||'CNY';
+const accCur=id=>(S.accounts.find(a=>a.id===id)||{}).cur||'EUR';
 const conv=(n,from)=>from===S.main?n:(from==='EUR'?n*S.rate:n/S.rate);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 function sample(){
   const t=today(),ym=t.slice(0,7),d=n=>ym+'-'+pad(Math.min(n,+t.slice(8))||1);
   return {sample:true,
-    accounts:[{id:'cash',name:'现金',init:800,cur:'CNY'},{id:'bank',name:'银行卡',init:15000,cur:'CNY'},{id:'wx',name:'微信零钱',init:300,cur:'CNY'},{id:'eur',name:'欧元账户',init:1200,cur:'EUR'}],main:'CNY',rate:7.8,
+    ver:2,main:'EUR',rate:7.8,
+    accounts:[{id:'cash',name:'现金',init:200,cur:'EUR'},{id:'bank',name:'银行卡',init:3000,cur:'EUR'},{id:'cny',name:'人民币账户',init:2000,cur:'CNY'}],
     outCats:['餐饮','交通','购物','住房','医疗','人情','娱乐','其他'],
     inCats:['工资','奖金','理财','其他'],
-    budgets:{'餐饮':2000,'交通':400,'购物':1000,'娱乐':300},
+    budgets:{'餐饮':400,'交通':80,'购物':200,'娱乐':60},
     tx:[
-      {id:uid(),t:'in',amt:8500,cat:'工资',acc:'bank',date:d(1),note:'月工资'},
-      {id:uid(),t:'tr',amt:500,acc:'bank',to:'cash',date:d(2),note:'取现'},
-      {id:uid(),t:'out',amt:2800,cat:'住房',acc:'bank',date:d(2),note:'房租'},
-      {id:uid(),t:'out',amt:36.5,cat:'餐饮',acc:'wx',date:d(3),note:'早餐+午饭'},
-      {id:uid(),t:'out',amt:128,cat:'购物',acc:'bank',date:d(4),note:'日用品'},
-      {id:uid(),t:'out',amt:200,cat:'人情',acc:'cash',date:d(5),note:'红包'},
-      {id:uid(),t:'out',amt:620,cat:'餐饮',acc:'bank',date:d(6),note:'超市买菜'},
-      {id:uid(),t:'out',amt:45,cat:'交通',acc:'wx',date:d(6),note:'打车'},
-      {id:uid(),t:'out',amt:24.9,cat:'餐饮',acc:'eur',date:d(5),note:'午餐（欧元）'},
-      {id:uid(),t:'tr',amt:2000,amt2:256.41,acc:'bank',to:'eur',date:d(3),note:'换汇'}
+      {id:uid(),t:'in',amt:2500,cat:'工资',acc:'bank',date:d(1),note:'月工资'},
+      {id:uid(),t:'tr',amt:100,acc:'bank',to:'cash',date:d(2),note:'取现'},
+      {id:uid(),t:'out',amt:850,cat:'住房',acc:'bank',date:d(2),note:'房租'},
+      {id:uid(),t:'out',amt:12.5,cat:'餐饮',acc:'cash',date:d(3),note:'早餐+午饭'},
+      {id:uid(),t:'out',amt:36.8,cat:'购物',acc:'bank',date:d(4),note:'日用品'},
+      {id:uid(),t:'out',amt:88.4,cat:'餐饮',acc:'bank',date:d(6),note:'超市买菜'},
+      {id:uid(),t:'out',amt:2.9,cat:'交通',acc:'cash',date:d(6),note:'公交'},
+      {id:uid(),t:'tr',amt:200,amt2:1560,acc:'bank',to:'cny',date:d(3),note:'换成人民币'}
     ]};
 }
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!Array.isArray(S.tx))S=sample();
-function migrate(){S.main=S.main||'CNY';S.rate=+S.rate||7.8;S.accounts.forEach(a=>a.cur=a.cur||'CNY')}migrate();
+if(!S||!Array.isArray(S.tx)||(S.sample&&!(S.ver>=2)))S=sample();
+function migrate(){S.rate=+S.rate||7.8;
+  if(!(S.ver>=2)){S.main='EUR';S.accounts.forEach(a=>{if(!/人民币|CNY/.test(a.name))a.cur='EUR';else a.cur=a.cur||'CNY'});
+    S.tx.forEach(x=>{if(x.t==='tr'&&accCur(x.acc)===accCur(x.to))delete x.amt2});S.ver=2;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  S.main=S.main||'EUR';S.accounts.forEach(a=>a.cur=a.cur||'EUR')}migrate();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('无法保存到本机')}};
 
 let view=today().slice(0,7),type='out',editing=null;
@@ -225,7 +227,7 @@ function fillSelects(){
   $('acc').innerHTML=opts;$('to').innerHTML=opts;
   if(S.accounts[1])$('to').value=S.accounts[1].id;
   $('catw').hidden=type==='tr';$('tow').hidden=type!=='tr';
-  updAmt2();
+  updAmt2();$('amtcur').textContent=accCur($('acc').value)==='EUR'?'€':'¥';
   $('acclbl').textContent=type==='tr'?'转出账户':'账户';
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===type));
 }
@@ -280,7 +282,7 @@ $('f').addEventListener('submit',e=>{
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 });
 $('cancel').onclick=resetForm;
-['acc','to','amt'].forEach(i=>$(i).addEventListener('input',updAmt2));
+['acc','to','amt'].forEach(i=>$(i).addEventListener('input',()=>{updAmt2();$('amtcur').textContent=accCur($('acc').value)==='EUR'?'€':'¥'}));
 $('list').addEventListener('click',e=>{
   const d=e.target.dataset.del,ed=e.target.dataset.edit;
   if(d){
@@ -315,7 +317,7 @@ $('exp-btn').onclick=async()=>{const t=JSON.stringify(S);const io=$('io');io.hid
 $('imp-btn').onclick=()=>{$('io').hidden=false;$('io').value='';$('io').focus();$('imp-go').hidden=false};
 $('imp-go').onclick=()=>{try{const d=JSON.parse($('io').value);if(!Array.isArray(d.tx)||!Array.isArray(d.accounts))throw 0;S=d;migrate();save();resetForm();render();$('imp-go').hidden=true;$('io').hidden=true;toast('导入成功')}catch(e){toast('文本格式不对，导入失败')}};
 $('reset').onclick=e=>{if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='再点一次确认清空';e.target.style.color='var(--red)';return}
-  S={main:S.main,rate:S.rate,accounts:[{id:'cash',name:'现金',init:0,cur:'CNY'},{id:'bank',name:'银行卡',init:0,cur:'CNY'}],outCats:sample().outCats,inCats:sample().inCats,budgets:{},tx:[]};
+  S={ver:2,main:S.main,rate:S.rate,accounts:[{id:'cash',name:'现金',init:0,cur:'EUR'},{id:'bank',name:'银行卡',init:0,cur:'EUR'}],outCats:sample().outCats,inCats:sample().inCats,budgets:{},tx:[]};
   save();resetForm();render();e.target.dataset.sure='';e.target.textContent='清空全部数据';e.target.style.color='';toast('已清空，可以开始记账了')};
 
 resetForm();render();
