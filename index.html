@@ -84,7 +84,9 @@ dialog{border:3px solid var(--ink);background:var(--bg);color:var(--ink);padding
 dialog::backdrop{background:#0008}
 .row{display:flex;gap:8px;margin-top:8px}
 .sample{font-size:13px;color:var(--grey);margin-top:8px}
-.banner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--soft);border-left:6px solid var(--red);padding:12px 16px;margin-bottom:24px}
+.banner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--soft);border-left:6px solid var(--red);padding:12px 16px;margin-bottom:24px}.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.steps li{display:flex;gap:12px;align-items:flex-start;background:var(--bg);border-radius:18px;padding:12px 14px}
+.sn{flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ff8fb1,#ff6f96);color:#fff;display:grid;place-items:center;font-weight:900}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;display:none}
 @media(max-width:600px){
   .sum,.grid2{grid-template-columns:minmax(0,1fr)}
@@ -200,9 +202,33 @@ dialog{border:0;border-radius:24px;box-shadow:0 20px 60px #5a344640}
   <div class="list" id="list"></div>
 </section>
 
+<section class="band" id="install">
+  <h2>添加到手机桌面</h2>
+  <p class="lbl" style="margin-top:0">添加后桌面会出现"记账本"图标，点开全屏使用，和 App 一样。以后都从这个图标打开，数据才不会分成两份。</p>
+  <div class="seg" role="tablist" id="ostab" style="max-width:360px;margin-bottom:14px">
+    <button type="button" data-os="ios" aria-pressed="true">苹果 iPhone</button>
+    <button type="button" data-os="and" aria-pressed="false">安卓手机</button>
+  </div>
+  <div id="wxtip" class="banner" hidden><span>你现在在<b>微信</b>里打开的，微信里不能添加到桌面。请点右上角 <b>···</b>，选<b>"在浏览器打开"</b>（苹果选 Safari），再按下面步骤操作。</span></div>
+  <ol class="steps" id="os-ios">
+    <li><span class="sn">1</span><div>用 <b>Safari 浏览器</b>打开本页（Chrome 等其他浏览器在苹果上可能没有这个选项）。</div></li>
+    <li><span class="sn">2</span><div>点屏幕底部中间的<b>分享按钮</b> <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>（方框加向上箭头）。底部栏没出现就先轻点一下屏幕底部。</div></li>
+    <li><span class="sn">3</span><div>在弹出的菜单里往上滑，找到<b>"添加到主屏幕"</b> <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-4px"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>，点它。</div></li>
+    <li><span class="sn">4</span><div>名字保持"记账本"，点右上角<b>"添加"</b>。回到桌面就能看到图标了。</div></li>
+  </ol>
+  <ol class="steps" id="os-and" hidden>
+    <li id="oneclick" hidden><span class="sn">★</span><div>你的浏览器支持一键安装：<button class="pri" id="instbtn" type="button" style="margin-top:6px">一键添加到桌面</button></div></li>
+    <li><span class="sn">1</span><div>用 <b>Chrome 浏览器</b>打开本页（华为、小米、OPPO、vivo 自带浏览器也可以，菜单名字略有不同）。</div></li>
+    <li><span class="sn">2</span><div>点右上角的<b>三个点</b> <b style="font-size:18px">⋮</b>（自带浏览器一般在右下角或底部"≡"菜单里）。</div></li>
+    <li><span class="sn">3</span><div>选<b>"添加到主屏幕"</b>或<b>"安装应用"</b>。自带浏览器可能叫"添加到桌面""发送到桌面"。</div></li>
+    <li><span class="sn">4</span><div>在弹窗里点<b>"添加"</b>或<b>"安装"</b>。部分手机还要在系统设置里允许浏览器"创建桌面快捷方式"。</div></li>
+  </ol>
+  <p class="lbl">已经添加过的不用重复添加。从桌面图标打开时这一段会自动隐藏。</p>
+</section>
+
 <section class="band">
   <h2>备份与换机</h2>
-  <p class="lbl" style="margin-top:0">当前版本 v6。数据只保存在这台设备的浏览器里。定期点“导出”，把文本存到微信收藏或备忘录；换手机时粘贴回来点“导入”。</p>
+  <p class="lbl" style="margin-top:0">当前版本 v7。数据只保存在这台设备的浏览器里。定期点“导出”，把文本存到微信收藏或备忘录；换手机时粘贴回来点“导入”。</p>
   <div class="tools">
     <button id="exp-btn">导出（复制）</button>
     <button id="imp-btn">导入</button>
@@ -431,6 +457,15 @@ $('reset').onclick=e=>{if(!e.target.dataset.sure){e.target.dataset.sure=1;e.targ
 $('banner').addEventListener('click',e=>{
   if(e.target.id==='bn-demo'){S=sample();save();runRec();resetForm();render();toast('已载入示例数据')}
   if(e.target.id==='bn-clear'){S=blank();save();resetForm();render();toast('已清空，可以开始记账了')}});
+{const ua=navigator.userAgent,standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ if(standalone)$('install').hidden=true;
+ const isAnd=/android/i.test(ua);$('wxtip').hidden=!/MicroMessenger/i.test(ua);
+ const show=os=>{$('os-ios').hidden=os!=='ios';$('os-and').hidden=os!=='and';document.querySelectorAll('#ostab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===os))};
+ show(isAnd?'and':'ios');
+ $('ostab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.os)});
+ let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('oneclick').hidden=false});
+ $('instbtn').onclick=async()=>{if(!dp)return;dp.prompt();const c=await dp.userChoice;if(c.outcome==='accepted')toast('已添加到桌面');dp=null;$('oneclick').hidden=true};
+ addEventListener('appinstalled',()=>$('install').hidden=true);}
 runRec();resetForm();render();
 }
 </script>
