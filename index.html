@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="记账本">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, exact money tool — the figure first, then what to do
    IDEA: a Swiss station timetable — big hanging numerals, a thick top rule
@@ -93,6 +93,43 @@ dialog::backdrop{background:#0008}
   .tx{grid-template-columns:minmax(0,1fr) auto auto}.tx .tag{display:none}
 }
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+
+/* ===== 粉嫩可爱主题：草莓牛奶配色，圆角、软阴影、手绘小图标 ===== */
+:root{--bg:light-dark(#fff5f7,#1f1a1d);--ink:light-dark(#5a4450,#f6e9ef);--grey:light-dark(#a8909c,#a993a0);--line:light-dark(#f6dfe6,#3a2f35);--soft:light-dark(#ffe9ef,#2c2328);--card:light-dark(#fff,#282126);--red:#ff6f96;--pink:#ff8fb1;--green:light-dark(#2fa58a,#6fdcbf)}
+body{font-family:Nunito,"Noto Sans SC",system-ui,sans-serif}
+.num{font-family:Nunito,sans-serif;font-stretch:normal;font-weight:900}
+h1{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-weight:400;letter-spacing:1px}
+.hero{background:linear-gradient(160deg,#ffb3c7 0%,#ffc9b5 55%,#ffe0a8 100%);color:#5a3446;border-top:0;border-radius:0 0 32px 32px;box-shadow:0 10px 30px #ff8fb133}
+.hero .lbl{color:#8a5b6e}.hero .big{color:#5a3446}.hero .big.neg{color:#d6336c}
+.hero .icon{background:#ffffff88;border:0;color:#5a3446;border-radius:50%;width:44px;padding:0}
+.hero h1::before{content:"";display:inline-block;width:.9em;height:.9em;margin-right:8px;vertical-align:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z' fill='%23ff6f96'/%3E%3C/svg%3E") center/contain no-repeat}
+.save{background:#ffffff80;border-radius:99px;overflow:hidden}.save i{background:#ff6f96;border-radius:99px}
+.tiles{background:transparent;border:0;gap:10px}
+.tile{background:#ffffffb8;border-radius:20px;color:#5a3446}
+.up{color:#2a9d7f}.dn{color:#e0457b}.chips{color:#8a5b6e}.chips b{color:#5a3446}
+main,section.band{background:var(--card);border-radius:24px;margin:16px auto;max-width:min(1240px,calc(100% - 24px));box-shadow:0 4px 18px light-dark(#f3c6d455,#0004)}
+h2{border-top:0;padding-top:0;font-size:19px;display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:8px;height:18px;border-radius:4px;background:var(--pink)}
+button{border-radius:99px;border-color:var(--line)}
+button.pri{background:linear-gradient(135deg,#ff8fb1,#ff6f96);border-color:transparent;color:#fff;box-shadow:0 4px 12px #ff6f9655}
+input,select,textarea{border-radius:14px;border-color:var(--line);background:var(--bg)}
+.seg{background:var(--soft);border-radius:99px;padding:4px}
+.seg button{border:0;margin:0;background:transparent;color:var(--grey)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--red);box-shadow:0 2px 8px #ff6f9633}
+.bar{border-radius:99px;overflow:hidden;height:12px}.bar i{background:linear-gradient(90deg,#ffb3c7,#ff6f96);border-radius:99px}.bar i.over{background:#e0457b}
+.day{border-bottom:0;color:var(--grey);font-weight:700}
+.tx{grid-template-columns:46px minmax(0,1fr) auto auto;border-bottom:1px dashed var(--line)}
+.arow{border-bottom:1px dashed var(--line)}
+.ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ic svg{width:24px;height:24px}
+.cats{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
+.cats button{border:0;background:transparent;display:grid;justify-items:center;gap:4px;padding:6px 0;min-height:0;font-weight:600;font-size:13px;color:var(--grey);border-radius:16px}
+.cats button[aria-pressed=true]{background:var(--soft);color:var(--ink)}
+.cats button[aria-pressed=true] .ic{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--red)}
+.banner{border-left:0;border-radius:18px;background:var(--soft)}
+dialog{border:0;border-radius:24px;box-shadow:0 20px 60px #5a344640}
+.toast{border-radius:99px;background:#5a3446;color:#fff}
+@media(max-width:600px){.tx{grid-template-columns:46px minmax(0,1fr) auto}.tx>span:last-child{grid-column:2/-1;justify-self:end;margin-top:-8px}}
 </style>
 </head>
 <body>
@@ -127,7 +164,8 @@ dialog::backdrop{background:#0008}
       <button type="button" data-t="tr" aria-pressed="false">转账</button>
     </div>
     <label class="c2"><span>金额 <b id="amtcur"></b></span><input id="amt" type="number" inputmode="decimal" step="0.01" min="0" required placeholder="0.00"></label>
-    <label class="c2" id="catw">分类<select id="cat"></select></label>
+    <label id="catw" hidden><select id="cat"></select></label>
+    <div class="cats" id="cats" role="group" aria-label="分类"></div>
     <label class="c2">日期<input id="date" type="date" required></label>
     <label class="c2"><span id="acclbl">账户</span><select id="acc"></select></label>
     <label class="c2" id="tow" hidden>转入账户<select id="to"></select></label>
@@ -186,6 +224,22 @@ const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const SYM={CNY:'¥',EUR:'€'};
 const fmt=(n,c)=>(n<0?'-':'')+(SYM[c||S.main]||'')+Math.abs(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+const IP={
+'餐饮':['#ffd6a5','#d9822b','<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 4c0 2 2 2 2 4M12 3c0 2 2 2 2 4"/>'],
+'交通':['#bde0fe','#3a86c8','<rect x="5" y="4" width="14" height="13" rx="3"/><path d="M5 11h14M8 20l1-3M16 20l-1-3"/><circle cx="9" cy="14" r=".6"/><circle cx="15" cy="14" r=".6"/>'],
+'购物':['#ffc8dd','#e0457b','<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>'],
+'住房':['#cdeac0','#4f9a3a','<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>'],
+'医疗':['#caf0f8','#2b9bb3','<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 10v6M9 13h6M9 7V5h6v2"/>'],
+'人情':['#ffafcc','#d6336c','<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M4 13h16M12 9v11"/><path d="M12 9c-2-4-6-3-4 0M12 9c2-4 6-3 4 0"/>'],
+'娱乐':['#e2c2ff','#8a4fd1','<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/>'],
+'旅行':['#a0e7e5','#1f9e9a','<path d="M3 14l18-7-5 13-4-5z"/><path d="M12 15l9-8"/>'],
+'工资':['#fdffb6','#b89b00','<circle cx="12" cy="12" r="8"/><path d="M9 9l3 3 3-3M12 12v5M9.5 13h5"/>'],
+'奖金':['#ffc6ff','#c03fc0','<path d="M12 20s-7-4.5-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5c0 5-7 9.5-7 9.5z"/>'],
+'理财':['#b9fbc0','#2f9e5a','<path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/><path d="M15 8h3v3"/>'],
+'转账':['#e9edc9','#7a8a3a','<path d="M5 9h13l-3-3M19 15H6l3 3"/>']};
+const IDEF=['#fde2e4','#c26b84','<circle cx="7" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="17" cy="12" r="1.3"/>'];
+const ic=c=>{const [bg,fg,d]=IP[c]||IDEF;return `<span class="ic" style="background:${bg};color:${fg}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`};
 const accCur=id=>(S.accounts.find(a=>a.id===id)||{}).cur||'EUR';
 const conv=(n,from)=>from===S.main?n:(from==='EUR'?n*S.rate:n/S.rate);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -195,7 +249,7 @@ function sample(){
   return {sample:true,
     ver:2,main:'EUR',rate:7.8,
     accounts:[{id:'cash',name:'现金',init:200,cur:'EUR'},{id:'bank',name:'银行卡',init:3000,cur:'EUR'},{id:'cny',name:'人民币账户',init:2000,cur:'CNY'}],
-    outCats:['餐饮','交通','购物','住房','医疗','人情','娱乐','其他'],
+    outCats:['餐饮','交通','购物','住房','医疗','人情','娱乐','旅行','其他'],
     inCats:['工资','奖金','理财','其他'],
     budgets:{'餐饮':400,'交通':80,'购物':200,'娱乐':60},
     rec:[{id:'r1',t:'out',amt:850,cat:'住房',acc:'bank',day:1,note:'房租',start:ym,done:[]},{id:'r2',t:'out',amt:15,cat:'其他',acc:'bank',day:5,note:'手机话费',start:ym,done:[]},{id:'r3',t:'out',amt:29.9,cat:'娱乐',acc:'bank',day:10,note:'健身房',start:ym,done:[]}],
@@ -238,10 +292,11 @@ function balance(id){
 function fillSelects(){
   const cats=type==='in'?S.inCats:S.outCats;
   $('cat').innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join('');
+  drawCats();$('cats').hidden=type==='tr';
   const opts=S.accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
   $('acc').innerHTML=opts;$('to').innerHTML=opts;
   if(S.accounts[1])$('to').value=S.accounts[1].id;
-  $('catw').hidden=type==='tr';$('tow').hidden=type!=='tr';
+  $('tow').hidden=type!=='tr';
   updAmt2();$('amtcur').textContent=accCur($('acc').value)==='EUR'?'€':'¥';
   $('acclbl').textContent=type==='tr'?'转出账户':'账户';
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===type));
@@ -250,6 +305,7 @@ function fillSelects(){
 const xc=(n,fc)=>fc==='EUR'?n*S.rate:n/S.rate;
 function updAmt2(){const d=type==='tr'&&accCur($('acc').value)!==accCur($('to').value);$('amt2w').hidden=!d;
   if(d)$('amt2').placeholder='约 '+fmt(xc(parseFloat($('amt').value)||0,accCur($('acc').value)),accCur($('to').value))}
+function drawCats(){const v=$('cat').value;$('cats').innerHTML=[...$('cat').options].map(o=>`<button type="button" data-c="${esc(o.value)}" aria-pressed="${o.value===v}">${ic(o.value)}${esc(o.value)}</button>`).join('')}
 function render(){
   const [y,m]=view.split('-');$('mlabel').textContent=`${y}年${+m}月`;
   const mt=S.tx.filter(x=>x.date.startsWith(view));
@@ -271,7 +327,7 @@ function render(){
   $('bud').innerHTML=bk.length?bk.map(k=>{const u=byCat[k]||0,b=S.budgets[k],p=Math.min(100,u/b*100),o=u>b;
     return `<div class="brow"><div class="h"><span>${esc(k)}</span><span class="num ${o?'neg':''}" style="font-size:15px">${fmt(u)} / ${fmt(b)}</span></div><div class="bar"><i class="${o?'over':''}" style="width:${p}%"></i></div>${o?`<div class="tag neg">超出 ${fmt(u-b)}</div>`:''}</div>`}).join(''):'<div class="empty">点下面的“设置预算”，给每个分类定一个月度上限。</div>';
 
-  $('recs').innerHTML=S.rec.length?S.rec.map(q=>`<div class="arow"><div><button class="link" style="padding:0;color:inherit;font-size:17px" data-rec="${esc(q.id)}">${esc(q.note||q.cat)}</button><div class="tag">每月 ${q.day} 日 · ${esc(accName(q.acc))} · ${esc(q.cat)}</div></div><span><span class="num ${q.t==='in'?'pos':''}">${q.t==='in'?'+':'-'}${fmt(q.amt,accCur(q.acc))}</span><button class="link" data-delrec="${esc(q.id)}">删</button></span></div>`).join(''):'<div class="empty">还没有自动扣款。</div>';
+  $('recs').innerHTML=S.rec.length?S.rec.map(q=>`<div class="arow"><div style="display:flex;gap:10px;align-items:center">${ic(q.cat)}<div><button class="link" style="padding:0;color:inherit;font-size:17px" data-rec="${esc(q.id)}">${esc(q.note||q.cat)}</button><div class="tag">每月 ${q.day} 日 · ${esc(accName(q.acc))} · ${esc(q.cat)}</div></div></div><span><span class="num ${q.t==='in'?'pos':''}">${q.t==='in'?'+':'-'}${fmt(q.amt,accCur(q.acc))}</span><button class="link" data-delrec="${esc(q.id)}">删</button></span></div>`).join(''):'<div class="empty">还没有自动扣款。</div>';
   $('accs').innerHTML=S.accounts.map(a=>{const b=balance(a.id);return `<div class="arow"><button class="link" style="padding:0;color:inherit;font-size:17px" data-acc="${esc(a.id)}">${esc(a.name)}</button><span><span class="tag">${a.cur==='EUR'?'EUR':'CNY'}</span> <span class="num ${b<0?'neg':''}">${fmt(b,a.cur)}</span></span></div>`}).join('');
 
   const days=[...new Set(mt.map(x=>x.date))].sort().reverse();
@@ -279,7 +335,7 @@ function render(){
     return `<div class="day">${+d.slice(5,7)}月${+d.slice(8)}日</div>`+items.map(x=>{
       const sign=x.t==='in'?'+':x.t==='out'?'-':'';
       const title=x.t==='tr'?`${esc(accName(x.acc))} → ${esc(accName(x.to))}`:esc(x.cat);
-      return `<div class="tx"><span class="tag">${x.t==='tr'?'转账':esc(accName(x.acc))}</span><div><div class="cat">${title}</div><div class="note">${esc(x.note||'')}</div></div><span class="num ${x.t==='in'?'pos':''}">${sign}${fmt(x.amt,accCur(x.acc))}${x.amt2!=null?`<div class="tag">→ ${fmt(x.amt2,accCur(x.to))}</div>`:''}</span><span><button class="link" data-edit="${x.id}">改</button><button class="link" data-del="${x.id}">删</button></span></div>`}).join('')}).join(''):'<div class="empty">这个月还没有记录。</div>';
+      return `<div class="tx">${ic(x.t==='tr'?'转账':x.cat)}<div><div class="cat">${title}</div><div class="note">${x.t==='tr'?'':esc(accName(x.acc))+(x.note?' · ':'')}${esc(x.note||'')}</div></div><span class="num ${x.t==='in'?'pos':''}">${sign}${fmt(x.amt,accCur(x.acc))}${x.amt2!=null?`<div class="tag">→ ${fmt(x.amt2,accCur(x.to))}</div>`:''}</span><span><button class="link" data-edit="${x.id}">改</button><button class="link" data-del="${x.id}">删</button></span></div>`}).join('')}).join(''):'<div class="empty">这个月还没有记录。</div>';
   const bn=$('banner'),fresh=!S.sample&&!S.tx.length&&!S.rec.length;
   bn.hidden=!(S.sample||fresh);
   bn.innerHTML=S.sample?'<span>现在显示的是<b>示例数据</b>，不是你的账。</span><button class="pri" id="bn-clear">清空示例，开始记账</button>'
@@ -301,6 +357,7 @@ $('f').addEventListener('submit',e=>{
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 });
 $('cancel').onclick=resetForm;
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('cat').value=b.dataset.c;drawCats()}});
 ['acc','to','amt'].forEach(i=>$(i).addEventListener('input',()=>{updAmt2();$('amtcur').textContent=accCur($('acc').value)==='EUR'?'€':'¥'}));
 $('list').addEventListener('click',e=>{
   const d=e.target.dataset.del,ed=e.target.dataset.edit;
@@ -310,7 +367,7 @@ $('list').addEventListener('click',e=>{
   }
   if(ed){const x=S.tx.find(x=>x.id===ed);editing=ed;type=x.t;fillSelects();
     $('amt').value=x.amt;$('date').value=x.date;$('acc').value=x.acc;$('note').value=x.note||'';
-    if(x.t==='tr'){$('to').value=x.to;updAmt2();$('amt2').value=x.amt2??''}else $('cat').value=x.cat;
+    if(x.t==='tr'){$('to').value=x.to;updAmt2();$('amt2').value=x.amt2??''}else{$('cat').value=x.cat;drawCats()}
     $('ftitle').textContent='修改记录';$('save').textContent='保存修改';$('cancel').hidden=false;$('f').scrollIntoView({behavior:'smooth'})}
 });
 const shift=k=>{let [y,m]=view.split('-').map(Number);m+=k;if(m<1){m=12;y--}if(m>12){m=1;y++}view=`${y}-${pad(m)}`;render()};
